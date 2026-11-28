@@ -103,7 +103,7 @@ jobs:
         run: |
           git init -q .
           git fetch -q "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" main
-          git merge-base --is-ancestor "${GITHUB_SHA}" origin/main || {
+          git merge-base --is-ancestor "${GITHUB_SHA}" FETCH_HEAD || {
             echo "::error::tag ${GITHUB_REF_NAME} is not on main — release refused; tag the merge commit on main instead"
             exit 1
           }
