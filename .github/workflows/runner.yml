@@ -96,6 +96,17 @@ jobs:
     needs: [build, e2e]
     runs-on: ubuntu-latest
     steps:
+      # A pushed tag publishes immediately: refuse when it is not on main,
+      # so experimental branches cannot ship releases by accident. The job
+      # has no checkout: fetch by URL (a bare git init has no origin).
+      - name: verify the tag is on main
+        run: |
+          git init -q .
+          git fetch -q "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" main
+          git merge-base --is-ancestor "${GITHUB_SHA}" FETCH_HEAD || {
+            echo "::error::tag ${GITHUB_REF_NAME} is not on main — release refused; tag the merge commit on main instead"
+            exit 1
+          }
       - name: download binaries
         uses: actions/download-artifact@v5
         with:
